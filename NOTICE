@@ -1,0 +1,8 @@
+pixelfx (Local / Extended Edition)
+
+This directory contains a modified distribution of:
+  patch-gg/pixelfx — https://github.com/patch-gg/pixelfx
+  Licensed under the MIT License (Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez).
+
+Local adjustments are documented in `EXTENSIONS.md`, preserving the original
+MIT License terms. Game-specific effects live in their respective game repos.

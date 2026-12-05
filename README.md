@@ -4,7 +4,9 @@
 
 # pixelfx.
 
-**<!-- count -->244<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
+> **Attribution:** Based on [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) (MIT License). Local adjustments are documented in [`EXTENSIONS.md`](EXTENSIONS.md) and [`NOTICE`](NOTICE); game-specific effects live in their respective game repositories.
+
+**<!-- count -->248<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
 explosions, magic, weather, UI, pickups, critters and more. Play them live, recolor and mirror them, drop them into
 a browser game, or export sprite sheets for any engine. Plus a Claude Code skill that makes new ones the way a
 picky pixel artist would: draft, render, look, refine.
@@ -17,9 +19,8 @@ target takes the hit. Twelve whole moves chain the effects into attacks from win
 
 The method is [Hugo Duprez](https://x.com/HugoDuprez)'s, from [How to make (good) pixel art effects with
 Claude](https://www.spritefusion.com/blog/how-to-make-good-pixel-art-effects-with-claude): code is clay, trust your
-eyes, feed your references. His [open-source effects](https://www.spritefusion.com/pixel-art-vfx) at Sprite Fusion
-set the bar, and `src/core/sim.js` and the effects that say so at the top adapt his code. This repo is our take on
-the idea at library scale, with a skill to keep going.
+eyes, feed your references. His [open-source effects](https://www.spritefusion.com/pixel-art-vfx) set the bar;
+`src/core/sim.js` and the effects that say so adapt his code. This is our take at library scale, with a skill to keep going.
 
 ## what's in it.
 
@@ -38,15 +39,15 @@ the idea at library scale, with a skill to keep going.
 | **projectiles** | 13 | arrow, bullet tracer, cannon shot, energy disc, signal flare, homing missile… |
 | **spawn & death** | 10 | coin drop, disintegrate, dissolve burn, egg hatch, poof, respawn beam… |
 | **arcane** | 12 | arcane beam, arcane missiles, arcane orb, blink in, blink out, magic circle cast… |
-| **holy** | 10 | blessing, divine shield, feather burst, halo, heal, healing ring… |
-| **shadow** | 12 | black hole, curse, dark explosion, eclipse, grasping hands, hex sigil… |
+| **holy** | 11 | blessing, divine shield, feather burst, halo, heal, healing ring… |
+| **shadow** | 13 | black hole, bone hand, curse, dark explosion, eclipse, grasping hands… |
 | **status** | 13 | bleeding, burning, charmed, confused, cursed, frozen… |
-| **nature** | 13 | acid splash, boulder, earth spike, healing bloom, leaf storm, poison cloud… |
+| **nature** | 14 | acid splash, boulder, earth spike, healing bloom, leaf storm, poison cloud… |
 | **weather** | 12 | aurora, blizzard, cherry blossoms, clouds, falling leaves, fireflies… |
 | **ui** | 12 | achievement, coin collect, combo counter, confetti, countdown, crit number… |
 | **pickups** | 11 | chest open, coin spin, collect burst, crystal shard, gem spin, heart pickup… |
 | **transitions** | 10 | blinds, burn away, crt off, diamond wipe, glitch wipe, iris… |
-| **critters** | 12 | bat, bird, butterfly, eyeball, fish school, flying skull… |
+| **critters** | 13 | bat, bird, butterfly, eyeball, fish school, flying skull… |
 <!-- /catalog -->
 
 Every effect is a file in `src/fx/<category>/<name>.js`. The [catalog](docs/CATALOG.md) lists them all.
@@ -99,9 +100,8 @@ node tools/render.mjs fire/torch --gif --opts '{"palette": ["#102","#215","#43a"
   <img src="docs/readme/acts.gif" width="800" alt="A grey dummy fighting a straw target: a three-stroke sword combo, a hammer smash, a ground pound, a holy smite, a frost nova and a run with after-images, each with a wind-up, a freeze on contact and a recovery.">
 </p>
 
-An effect on its own looks like a sticker. What sells a hit is the body around it: the wind-up that says something is
-coming, the freeze on contact, the target rocking back, the recovery. So the 61 effects with a character, and the 12
-moves, say what the body does and when:
+An effect alone looks like a sticker. What sells a hit is the body around it: the wind-up, the freeze on contact, the
+target rocking back, the recovery. So the 61 effects with a character, and the 12 moves, say what the body does and when:
 
 ```js
 export const act = {
@@ -172,25 +172,21 @@ node tools/render.mjs arcane/my-spell    # records/arcane/my-spell/contact.png: 
 node tools/check.mjs arcane/my-spell     # spills, seams, unseeded randomness, slow frames
 ```
 
-Then go round: look at the contact sheet, fix the worst thing, render again. `--gif` and `--mp4` show the motion,
-`--all` shows every frame. `node tools/act.mjs arcane/my-spell` shows an act as consecutive 12 fps steps, because motion
-bugs don't show in samples. [docs/AUTHORING.md](docs/AUTHORING.md) has the contract, the drawing API and the quality
-bar. `node tools/serve.mjs` runs the gallery locally with your effects in it.
+Then go round: look at the contact sheet, fix the worst thing, render again. `--gif`/`--mp4` show motion, `--all` every
+frame, `node tools/act.mjs arcane/my-spell` an act as 12 fps steps. [docs/AUTHORING.md](docs/AUTHORING.md) has the
+contract and quality bar; `node tools/serve.mjs` runs the gallery locally with your effects in it.
 
 ## how it works.
 
-- **Two kinds of effect, no images.** Pure effects export `draw(p, t, o)`, the frame at `t` seconds from `t` alone, so
-  loops tile with no seam. Simulated effects export `create(o)` and step real particles, debris and lights at 120 Hz,
-  so sparks bounce and smoke rolls the same at any frame rate.
-- **Two buffers.** `color` takes pixels: opaque, dithered or truly translucent. `light` takes additive glow, added on
-  top. Hot things look hot because of the light buffer.
+- **Two kinds of effect, no images.** Pure effects export `draw(p, t, o)`, a frame from `t` alone, so loops tile with no
+  seam. Simulated effects export `create(o)` and step particles, debris and lights at 120 Hz, so motion is frame-rate independent.
+- **Two buffers.** `color` takes pixels: opaque, dithered or translucent. `light` takes additive glow, added on top.
 - **Seeded everything.** Every random number comes from the effect's seed, so frame 40 is the same every time.
 - **Local space.** Effects draw around their own origin; the painter places, mirrors and rotates them. Directional
   effects face right. A 24×38 stock character stands in for status effects, auras and hits.
-- **A real skeleton, drawn down to pixels.** The grey dummy is neutral on purpose, so the eye goes to the move and any effect's
-  colors read on it. He's a 3D skeleton with fixed-length bones, pelvis to spine to shoulders, rendered in a few flat tones with one clean
-  ink line, the way Dead Cells makes its sprites. So he can twist, bend and really turn round, and depth decides what's in front. Poses hold on 12 fps
-  steps, the way hand-drawn sprites do, while particles run at full rate.
+- **A real skeleton, drawn down to pixels.** The grey dummy is neutral on purpose, so the eye goes to the move and any
+  effect's colors read on it. He's a 3D skeleton with fixed-length bones, rendered in flat tones with one clean ink line
+  the way Dead Cells does, so he can twist, bend and turn round. Poses hold on 12 fps steps; particles run at full rate.
 - **Same frame shape as Sprite Fusion's VFX** (`{ w, h, ox, oy, color, light }`), so both libraries can draw into
   one frame.
 
@@ -201,3 +197,5 @@ and from Hollow Crown's MIT source, and the Patch Pixel font in `gallery/fonts` 
 [NOTICE.md](NOTICE.md).
 
 Made by [Patch](https://patch.gg).
+
+**core docs:** [architecture](ARCHITECTURE.md) · [roadmap](ROADMAP.md) · [changelog](CHANGELOG.md) · [knowledge](KNOWLEDGE.md) · [tasks](TASKS.md) · [agents](AGENTS.md) · [design](DESIGN.md)

@@ -21,7 +21,7 @@ export const meta = {
 const D = meta.duration;
 
 // the surface height above the floor at x: a heavy lens of tar, slow swells rolling through it
-function surf(x, W, t) {
+export function surf(x, W, t) {
   const d = Math.min(1, Math.abs(x) / W), ph = (TAU * t) / D;
   const lens = Math.sqrt(1 - d * d) * 6.6 + (d > 0.8 ? 1.6 * smooth(0.8, 0.9, d) : 0), swell = Math.max(0, Math.sin(x * 0.09 - ph)) ** 6 * 1.2 + Math.max(0, Math.sin(x * 0.06 + ph * 2 + 1)) ** 8 * 0.9;
   return -Math.round(lens + swell * (1 - d));
@@ -29,7 +29,7 @@ function surf(x, W, t) {
 
 // the pool: an oily skin with a violet and teal sheen sliding over it, black depths threaded with veins of light,
 // a chartreuse rim glowing where the tar meets the floor
-function pool(p, C, Sh, W, t, seed) {
+export function pool(p, C, Sh, W, t, seed) {
   const ph = t / D;
   for (let x = Math.floor(-W - 1); x <= Math.ceil(W + 1); x++) {
     const d = Math.abs(x + 0.5) / W;
@@ -63,7 +63,7 @@ function pool(p, C, Sh, W, t, seed) {
 
 // fat bubbles: dome up dark and glossy, stretch thin as light shows through their tops, pop in a ripple ring
 // and a spatter of tar, and loose a ribbon of vapour
-function bubbles(p, C, Sh, W, t, seed) {
+export function bubbles(p, C, Sh, W, t, seed) {
   cycle(t, D, 8, seed, (g) => g.range(2.4, 3.2), (age, L, R) => {
     const swell = R.range(1, 1.6), x = R.range(-0.7, 0.7) * W, rmax = R.range(4.5, 8), sy = surf(x, W, t) + 0.5;
     if (age < swell) {
